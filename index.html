@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Google Tag Manager -->
+    <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-TCBDRDJ2');</script>
 <!-- End Google Tag Manager -->
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FinFlow — Financial Dashboard</title>
@@ -745,7 +746,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </style>
 </head>
 <body>
-  <!-- Google Tag Manager (noscript) -->
+    <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TCBDRDJ2"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
@@ -1003,6 +1004,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="toast" id="toast"></div>
 
 <script>
+// ANALYTICS HELPER: pushes custom events to the GTM dataLayer
+window.dataLayer = window.dataLayer || [];
+function track(eventName, params) {
+  window.dataLayer.push(Object.assign({ event: eventName }, params || {}));
+}
+
 // ═══════════════════════════════════════════
 //  STATE
 // ═══════════════════════════════════════════
@@ -1148,6 +1155,7 @@ function navigate(page, btn) {
   const titles = { dashboard: 'Dashboard', transactions: 'Transactions', insights: 'Insights' };
   document.getElementById('topbarTitle').textContent = titles[page] || page;
   closeSidebar();
+  track('page_navigation', { page_name: page });
 
   if (page === 'transactions') renderTransactions();
   if (page === 'insights') renderInsights();
@@ -1178,6 +1186,7 @@ function loadTheme() {
 // ═══════════════════════════════════════════
 function setRole(role) {
   state.role = role;
+  track('role_selected', { user_role: role });
   const badge = document.getElementById('roleBadge');
   badge.textContent = role === 'admin' ? 'Admin' : 'Viewer';
   badge.className = 'role-badge' + (role === 'viewer' ? ' viewer' : '');
@@ -1515,6 +1524,7 @@ function saveTransaction() {
     showToast('Transaction updated.');
   } else {
     state.transactions.unshift({ id: Date.now(), description: desc, amount, type, category, date });
+    track('add_transaction', { transaction_type: type, transaction_category: category });
     showToast('Transaction added.');
   }
 
@@ -1659,6 +1669,7 @@ function exportData() {
   const a = document.createElement('a');
   a.href = url; a.download = 'finflow-transactions.csv'; a.click();
   URL.revokeObjectURL(url);
+  track('csv_export');
   showToast('CSV exported successfully.');
 }
 
